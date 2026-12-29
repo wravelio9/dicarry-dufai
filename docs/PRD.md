@@ -231,7 +231,7 @@ Target di bawah adalah titik awal **[ASUMSI]** dan disesuaikan setelah uji coba.
 |---|---|---|
 | Peta sepi saat awal | Pembeli tidak kembali | Mulai di satu area padat, daftarkan mitra sebelum membuka aplikasi pembeli |
 | Sistem Android mematikan lokasi latar belakang | Gerobak menghilang | Uji di beberapa merek HP pada Tahap 0 dan beri panduan izin baterai |
-| Three.js berat di HP murah | Aplikasi tersendat | Mode 2D sebagai dasar; 3D hanya peningkatan |
+| MapLibre di React Native tidak mendukung penanda 3D | Peta kurang hidup | MVP memakai ikon 2D; 3D ditinjau lagi setelah didukung |
 | Mitra berhenti mencatat | Laba dan prediksi tidak berguna | Uji catat 3 ketukan dan suara di warung sungguhan |
 | AI salah membaca nota | HPP salah | Konfirmasi wajib dan tanda pada bacaan ragu |
 | Biaya OTP dan AI membesar | Margin bisnis habis | Kuota per toko, pencatatan biaya, dan batas pengeluaran |
@@ -240,7 +240,7 @@ Target di bawah adalah titik awal **[ASUMSI]** dan disesuaikan setelah uji coba.
 
 ## 10. Di luar MVP
 
-Kurir, payment gateway, pinjaman modal, loyalty, iOS, dan marketplace bahan baku.
+Kurir, payment gateway, penanda 3D, pinjaman modal, loyalty, iOS, dan marketplace bahan baku.
 
 ## 11. Pertanyaan terbuka
 

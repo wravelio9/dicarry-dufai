@@ -56,7 +56,7 @@ Prosedur untuk pekerjaan yang berulang. Pilih skill yang sesuai sebelum mulai co
 **Gunakan saat:** menyentuh status buka atau lokasi keliling.
 
 1. Tampilkan alasan sebelum meminta izin.
-2. Gunakan foreground service Android dengan notifikasi.
+2. Gunakan `expo-location` dan `expo-task-manager` dengan foreground service Android dan notifikasi.
 3. Terapkan interval dan jarak minimum dari PRD.
 4. Hentikan layanan dan hapus lokasi server saat tutup.
 5. Uji 2 jam dengan layar mati di beberapa merek HP dan catat baterai.
@@ -64,15 +64,13 @@ Prosedur untuk pekerjaan yang berulang. Pilih skill yang sesuai sebelum mulai co
 
 **Selesai jika:** tidak ada lokasi baru setelah toko ditutup.
 
-## 6. Menambah penanda 3D
+## 6. Menambah penanda peta
 
-**Gunakan saat:** membuat atau mengganti model Three.js.
+**Gunakan saat:** membuat atau mengganti ikon penanda.
 
-1. Buat ikon 2D pengganti lebih dahulu.
-2. Buat dua tingkat detail sesuai batas di `design.md`.
-3. Gabungkan tekstur ke atlas dan kompres GLB.
-4. Gunakan `InstancedMesh` dan ubah koordinat lewat Mercator MapLibre relatif terhadap titik asal lokal supaya presisi terjaga.
-5. Uji 50 penanda, pindah layar berulang, dan kehilangan konteks WebGL.
+1. Ikuti daftar ikon dan aturan zoom di `design.md`.
+2. Gambar penanda lewat layer MapLibre dari sumber GeoJSON, bukan satu komponen React per toko.
+3. Uji 50 penanda dan pindah layar berulang di HP RAM 4 GB.
 
 **Selesai jika:** target fps tercapai dan memori kembali stabil setelah keluar dari peta.
 

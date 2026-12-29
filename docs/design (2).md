@@ -109,49 +109,33 @@ Navigasi bawah: **Peta, Pesanan, Favorit, Akun**.
 
 Bottom sheet memiliki tiga tinggi: ringkas 120px, setengah layar, dan penuh. Detail toko menampilkan status, jarak, waktu pembaruan lokasi, menu, lalu ulasan. Tombol **Pesan** tetap terlihat setelah ada item dipilih.
 
-## 7. Penanda dan 3D
+## 7. Penanda
 
-| Kategori | 3D | Pengganti 2D |
-|---|---|---|
-| Keliling | Gerobak | Ikon gerobak |
-| Booth | Booth beratap | Ikon atap |
-| Warung | Bangunan kecil | Ikon warung |
-| Minuman | Gelas | Ikon gelas |
-| Makanan berkuah | Mangkuk | Ikon mangkuk |
+Penanda 3D ditunda karena MapLibre di React Native tidak mendukung custom layer Three.js.
+
+| Kategori | Ikon |
+|---|---|
+| Keliling | Ikon gerobak |
+| Booth | Ikon atap |
+| Warung | Ikon warung |
+| Minuman | Ikon gelas |
+| Makanan berkuah | Ikon mangkuk |
 
 ### Aturan tampilan
 
 | Zoom | Tampilan |
 |---|---|
-| Di bawah 14 | Cluster 2D dengan jumlah |
-| 14 sampai 16 | Ikon 2D atau model sederhana |
-| Di atas 16 | Model 3D |
+| Di bawah 14 | Cluster dengan jumlah |
+| 14 ke atas | Ikon per toko |
 
-### Anggaran teknis
-
-- Model dekat maksimal 1.500 segitiga, model jauh maksimal 300.
-- Satu atlas tekstur 1024px dan material bersama.
-- Seluruh GLB maksimal 1,5 MB setelah kompresi.
-- Instancing per jenis model. Tidak ada bayangan real-time.
-- Cahaya toko memakai emissive atau sprite, bukan lampu terpisah per toko.
-- Render ulang hanya saat peta bergerak, data berubah, atau animasi berjalan.
+- Area sentuh penanda minimal 48px.
 
 ### Gerakan
 
 - Gerobak berpindah antar dua lokasi dalam 1-2 detik.
 - Jika jaraknya lebih dari 300 m, pindahkan langsung dengan fade.
 - Tidak ada penanda yang berputar atau memantul terus-menerus.
-- Area sentuh memakai lapisan tak terlihat minimal 48px, bukan bentuk model.
-
-### Pindah ke 2D
-
-Gunakan 2D jika salah satu terjadi:
-- WebGL gagal atau konteks hilang
-- `prefers-reduced-motion` aktif
-- Pengguna memilih **Mode hemat**
-- Rata-rata di bawah 24 fps selama 5 detik
-
-Pilihan ini disimpan di perangkat dan fungsi peta tetap sama.
+- Jika pengaturan kurangi gerakan di HP aktif, pindahkan penanda tanpa animasi.
 
 ## 8. State
 

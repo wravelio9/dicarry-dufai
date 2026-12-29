@@ -8,7 +8,7 @@ Kerjakan berurutan. Tahap berikutnya dimulai setelah syarat lulus terpenuhi.
 - [ ] Amati pencatatan transaksi saat jam ramai
 - [ ] Pilih fokus awal: keliling atau warung tetap
 - [ ] Uji lokasi latar belakang 2 jam di minimal 3 merek HP
-- [ ] Uji MapLibre + Three.js dengan 50 penanda di HP RAM 4 GB
+- [ ] Uji MapLibre React Native dengan 50 penanda di HP RAM 4 GB
 - [ ] Uji baca 30 nota asli
 - [ ] Hitung biaya OTP, peta, suara, dan LLM per mitra
 - [ ] Jawab pertanyaan terbuka di PRD
@@ -17,7 +17,7 @@ Kerjakan berurutan. Tahap berikutnya dimulai setelah syarat lulus terpenuhi.
 
 ## Tahap 1: Fondasi, toko, dan menu
 
-- [ ] Buat monorepo, lint, test, dan CI
+- [ ] Buat monorepo (aplikasi Expo dan admin web), lint, test, dan CI
 - [ ] Jalankan `schema.sql` sebagai migrasi pertama
 - [ ] Tulis uji RLS akses silang
 - [ ] Buat token desain dan komponen dasar
@@ -74,16 +74,12 @@ Kerjakan berurutan. Tahap berikutnya dimulai setelah syarat lulus terpenuhi.
 
 **Lulus jika:** target akurasi nota tercapai dan aplikasi tetap berfungsi saat AI dimatikan.
 
-## Tahap 5: 3D dan rilis
+## Tahap 5: Rilis
 
-- [ ] Buat 5 model GLB dengan dua tingkat detail
-- [ ] Buat custom layer dan instancing
-- [ ] Buat gerakan gerobak dan tampilan buka/tutup
-- [ ] Buat perpindahan otomatis ke 2D
 - [ ] Uji fps, memori, baterai, dan ukuran APK
 - [ ] Uji TalkBack, font 200%, dan luar ruangan
 - [ ] Tinjau privasi serta retensi data bersama ahli hukum
 - [ ] Siapkan pemantauan error, cadangan data, dan uji pemulihan
 - [ ] Siapkan halaman Google Play
 
-**Lulus jika:** target 30 fps tercapai, mode 2D lengkap, dan semua kebutuhan P0 lulus uji.
+**Lulus jika:** target 30 fps tercapai dan semua kebutuhan P0 lulus uji.

@@ -13,11 +13,13 @@ Instruksi untuk AI coding agent. Baca `PRD.md` untuk kebutuhan, `design.md` untu
 
 ## Teknologi
 
-- TypeScript strict, pnpm workspace, React, Vite, Tailwind CSS, Capacitor
-- MapLibre GL JS dan Three.js, hanya di aplikasi pembeli
+- TypeScript strict, pnpm workspace
+- Aplikasi Android (Mitra dan Pembeli): React Native dengan Expo (development build), gaya memakai `StyleSheet`
+- Panel admin web: React, Vite, Tailwind CSS
+- `@maplibre/maplibre-react-native`, hanya di aplikasi pembeli. Penanda 3D ditunda
 - Supabase: PostgreSQL, PostGIS, Auth, Storage, Realtime, Edge Functions
-- SQLite di perangkat untuk Mitra, Firebase Cloud Messaging untuk notifikasi
-- Vitest untuk unit test, Playwright untuk alur web, pgTAP untuk RLS
+- `expo-sqlite` di perangkat untuk Mitra, `expo-location` dan `expo-task-manager` untuk lokasi latar belakang, Firebase Cloud Messaging lewat `expo-notifications`
+- Vitest untuk paket bersama, Jest (`jest-expo`) dan React Native Testing Library untuk aplikasi, Maestro untuk alur Android, Playwright untuk admin, pgTAP untuk RLS
 
 Pakai versi stabil terbaru yang saling kompatibel saat proyek dibuat, lalu kunci di lockfile.
 
@@ -26,15 +28,14 @@ Pakai versi stabil terbaru yang saling kompatibel saat proyek dibuat, lalu kunci
 ```text
 jajanradar/
   apps/
-    mitra/                 # React + Capacitor, 2D
-    pembeli/               # React + Capacitor, MapLibre
+    mitra/                 # React Native + Expo, 2D
+    pembeli/               # React Native + Expo, MapLibre
       src/map/             # sumber data, penanda 2D
-      src/map/three/       # custom layer, dimuat dinamis
     admin/                 # React web
   packages/
     money/                 # HPP, harga, laba, pembulatan
     domain/                # tipe, validasi, status pesanan
-    ui/                    # token dan komponen bersama
+    ui/                    # token bersama dan komponen React Native
     api-client/
   supabase/
     migrations/            # berasal dari schema.sql
@@ -42,7 +43,6 @@ jajanradar/
       _shared/ai/          # adapter LLM dan suara
       _shared/auth/
     tests/                 # pgTAP
-  assets/models/           # GLB sumber dan hasil kompresi
   docs/
 ```
 
@@ -96,12 +96,9 @@ pnpm build:android:pembeli
 - Sinkronisasi aman diulang. Pengiriman kedua mengembalikan hasil pertama.
 - Tampilkan jumlah catatan yang belum tersinkron. Jangan menghapus antrean yang gagal.
 
-### Three.js
-- Peta 2D harus lengkap dan bisa dipakai sebelum lapisan 3D dibuat.
-- Muat Three.js dengan dynamic import. Aplikasi Mitra tidak boleh mengimpornya.
-- Gunakan satu renderer yang berbagi konteks WebGL dengan MapLibre.
-- Bersihkan geometry, material, texture, dan listener saat layer dilepas.
-- Tangani kehilangan konteks WebGL dengan pindah ke 2D.
+### Peta
+- Peta memakai penanda 2D. MapLibre di React Native tidak mendukung custom layer Three.js.
+- Jangan menambah pustaka 3D tanpa keputusan baru.
 
 ## Gaya kode
 
