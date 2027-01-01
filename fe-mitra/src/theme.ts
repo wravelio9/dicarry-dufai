@@ -8,6 +8,7 @@ export const colors = {
   green: '#5E714E',
   greenDark: '#4C6A49',
   greenSoft: '#E1E8D6',
+  chipActive: '#A9B794',
   tabActive: '#D8DFCF',
   clay: '#CA7D58',
   claySoft: '#EFE1D6',

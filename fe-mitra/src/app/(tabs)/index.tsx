@@ -8,6 +8,7 @@ import { fetchHome, setStoreOpen, UserError, type Home } from '@/home/api';
 import { OrdersCard } from '@/home/orders-card';
 import { ProfitCard } from '@/home/profit-card';
 import { clock } from '@/lib/format';
+import { quantity } from '@/stock/units';
 import { strings } from '@/strings';
 import { colors, fonts } from '@/theme';
 
@@ -123,7 +124,7 @@ export default function HomeScreen() {
                 <Text accessibilityRole="header" style={styles.cashierTitle}>{strings.needsCheck}</Text>
                 {home.low_stock.map((i) => (
                   <Check key={i.id} icon="triangle-alert" color={colors.danger} href="/stok"
-                    label={strings.lowStock(i.name, `${i.qty.toLocaleString('id-ID')} ${i.unit}`)} />
+                    label={strings.lowStock(i.name, quantity(i.qty, i.unit))} />
                 ))}
                 {home.menus_without_recipe > 0 && (
                   <Check icon="receipt-text" color={colors.green} href="/stok" label={strings.noRecipe(home.menus_without_recipe)} />
