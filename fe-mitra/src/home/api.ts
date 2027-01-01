@@ -1,6 +1,7 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js';
 
 import { supabase } from '@/lib/supabase';
+import type { BaseUnit } from '@/stock/units';
 import { strings } from '@/strings';
 import { dummyHome, setDummyOpen } from './dummy';
 
@@ -19,7 +20,7 @@ export type Home = {
   /** Tujuh hari, yang terakhir hari ini. */
   days: { day: string; revenue: number; profit: number; cogs_complete: boolean }[];
   orders: Order[];
-  low_stock: { id: string; name: string; qty: number; unit: string }[];
+  low_stock: { id: string; name: string; qty: number; unit: BaseUnit }[];
   menus_without_recipe: number;
 };
 
