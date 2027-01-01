@@ -1,15 +1,16 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/button';
+import type { Menu } from '@/cashier/menus';
 import { Icon } from '@/components/icon';
+import { ConfirmDelete } from '@/components/sheet';
 import { strings } from '@/strings';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 import type { Ingredient } from './movement';
-import { menusUsing, removeIngredient } from './store';
+import { menusUsing, removeIngredient, removeRecipe } from './store';
 import { UNITS, type BaseUnit } from './units';
 
 const t = strings.stock;
+const r = strings.recipes;
 
 export const TONE = {
   clay: { backgroundColor: colors.claySoft, color: colors.danger },
@@ -32,7 +33,6 @@ export function DeleteButton({ name, onPress }: { name: string; onPress: () => v
 
 /** `ingredient` null = tertutup. */
 export function DeleteSheet({ ingredient, onClose, onDeleted }: { ingredient: Ingredient | null; onClose: () => void; onDeleted?: () => void }) {
-  const insets = useSafeAreaInsets();
   if (!ingredient) return null;
   const remove = () => {
     onClose();
@@ -40,24 +40,36 @@ export function DeleteSheet({ ingredient, onClose, onDeleted }: { ingredient: In
     removeIngredient(ingredient.id);
   };
   return (
-    <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <Pressable accessibilityLabel={t.cancel} onPress={onClose} style={styles.backdrop} />
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
-        <View style={[styles.tile, { backgroundColor: colors.claySoft }]}><Icon name="trash-2" color={colors.danger} /></View>
-        <Text accessibilityRole="header" style={styles.title}>{t.removeTitle(ingredient.name)}</Text>
-        <Text style={styles.text}>{t.removeText(ingredient.name, menusUsing(ingredient.id))}</Text>
-        <Button variant="danger" label={t.remove(ingredient.name.toLowerCase())} onPress={remove} />
-        <Button variant="secondary" label={t.cancel} onPress={onClose} />
-      </View>
-    </Modal>
+    <ConfirmDelete
+      title={t.removeTitle(ingredient.name)}
+      text={t.removeText(ingredient.name, menusUsing(ingredient.id))}
+      action={t.remove(ingredient.name.toLowerCase())}
+      onConfirm={remove}
+      onClose={onClose}
+    />
   );
+}
+
+/** `menu` null = tertutup. */
+export function DeleteRecipeSheet({ menu, onClose, onDeleted }: { menu: Menu | null; onClose: () => void; onDeleted?: () => void }) {
+  if (!menu) return null;
+  const remove = () => {
+    onClose();
+    onDeleted?.();
+    removeRecipe(menu.id);
+  };
+  return (
+    <ConfirmDelete title={r.removeTitle(menu.name)} text={r.removeText} action={r.remove} onConfirm={remove} onClose={onClose} />
+  );
+}
+
+export function MenuPhoto({ menu, light }: { menu: Menu; light?: boolean }) {
+  return <View style={[styles.photo, light && styles.photoLight]}><Icon name={menu.icon} size={24} color={colors.clay} /></View>;
 }
 
 const styles = StyleSheet.create({
   tile: { width: 40, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   delete: { width: 42, height: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.claySoft },
-  backdrop: { flex: 1, backgroundColor: 'rgba(56, 46, 40, 0.45)' },
-  sheet: { gap: 12, marginTop: -20, paddingHorizontal: 18, paddingTop: 20, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: colors.card },
-  title: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24, color: colors.text },
-  text: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: colors.text },
+  photo: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream },
+  photoLight: { backgroundColor: colors.card },
 });

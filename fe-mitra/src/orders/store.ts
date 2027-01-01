@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-import { MENUS, type Line } from '@/cashier/menus';
+import { menusNow, type Line } from '@/cashier/menus';
+import { sell } from '@/stock/store';
 
 // Data dummy di memori. Nama status mengikuti docs/schema.sql, kecuali
 // `menunggu_bayar` yang baru ada di mockup R9 dan belum ada di skema.
@@ -39,7 +40,7 @@ const NEXT: Record<Status, Status[]> = {
 const PAY_LIMIT = 120_000;
 const DUMMY_PAY_DELAY = 10_000;
 
-const line = (id: string, qty: number): Line => ({ ...MENUS.find((m) => m.id === id)!, qty });
+const line = (id: string, qty: number): Line => ({ ...menusNow().find((m) => m.id === id)!, qty });
 
 function seed(now: number): Order[] {
   const sec = (n: number) => now + n * 1000;
@@ -118,9 +119,12 @@ export function resetOrders() {
 /** Pindahkan status. Perpindahan yang tidak ada di NEXT, misalnya sudah kedaluwarsa, diabaikan. */
 export function moveOrder(id: string, to: Status, reason?: string) {
   const now = Date.now();
-  const orders = ordersNow().map((o) =>
-    o.id === id && NEXT[o.status].includes(to) ? { ...enter(o, to, now), reason } : o);
-  set(orders, now);
+  const orders = ordersNow();
+  const order = orders.find((o) => o.id === id);
+  if (!order || !NEXT[order.status].includes(to)) return;
+  set(orders.map((o) => (o === order ? { ...enter(o, to, now), reason } : o)), now);
+  // Pesanan selesai menjadi satu penjualan (PRD M-05).
+  if (to === 'selesai') sell(order.lines);
 }
 
 export const orderTotal = (o: Order) => o.lines.reduce((sum, l) => sum + l.price * l.qty, 0);

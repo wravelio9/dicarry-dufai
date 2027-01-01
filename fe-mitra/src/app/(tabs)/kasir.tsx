@@ -2,28 +2,34 @@ import { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MENUS, type Line } from '@/cashier/menus';
+import { useMenus, type Line } from '@/cashier/menus';
 import { PaymentView, ReceiptView } from '@/cashier/payment';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { rupiah } from '@/lib/format';
+import { sell } from '@/stock/store';
 import { strings } from '@/strings';
 import { colors, fonts } from '@/theme';
 
 const t = strings.cashier;
 
-type Step = { name: 'cart' } | { name: 'pay' } | { name: 'done'; paidAt: number };
+type Step = { name: 'cart' } | { name: 'pay' } | { name: 'done'; paidAt: number; undoStock: () => void };
 
 export default function CashierScreen() {
   const insets = useSafeAreaInsets();
+  const menus = useMenus();
   const [cart, setCart] = useState<Record<string, number>>({});
   const [step, setStep] = useState<Step>({ name: 'cart' });
 
-  const lines: Line[] = MENUS.filter((m) => cart[m.id] > 0).map((m) => ({ ...m, qty: cart[m.id] }));
+  const lines: Line[] = menus.filter((m) => cart[m.id] > 0).map((m) => ({ ...m, qty: cart[m.id] }));
   const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
 
   const change = (id: string, by: number) => setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + by) }));
   const backToCart = () => setStep({ name: 'cart' });
+  const undoSale = (undoStock: () => void) => {
+    undoStock();
+    backToCart();
+  };
   const newSale = () => {
     setCart({});
     backToCart();
@@ -38,7 +44,7 @@ export default function CashierScreen() {
         </View>
 
         <View style={styles.grid}>
-          {MENUS.map((m) => {
+          {menus.map((m) => {
             const qty = cart[m.id] ?? 0;
             return (
               <Pressable
@@ -110,10 +116,10 @@ export default function CashierScreen() {
         navigationBarTranslucent
         onRequestClose={step.name === 'done' ? newSale : backToCart}>
         {step.name === 'pay' && (
-          <PaymentView total={total} onEdit={backToCart} onPaid={() => setStep({ name: 'done', paidAt: Date.now() })} />
+          <PaymentView total={total} onEdit={backToCart} onPaid={() => setStep({ name: 'done', paidAt: Date.now(), undoStock: sell(lines) })} />
         )}
         {step.name === 'done' && (
-          <ReceiptView lines={lines} total={total} paidAt={step.paidAt} onNew={newSale} onUndo={backToCart} />
+          <ReceiptView lines={lines} total={total} paidAt={step.paidAt} onNew={newSale} onUndo={() => undoSale(step.undoStock)} />
         )}
       </Modal>
     </View>
