@@ -6,6 +6,7 @@ import { useMenus, type Line } from '@/cashier/menus';
 import { PaymentView, ReceiptView } from '@/cashier/payment';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
+import { Enter } from '@/components/motion';
 import { rupiah } from '@/lib/format';
 import { sell } from '@/stock/store';
 import { strings } from '@/strings';
@@ -13,22 +14,28 @@ import { colors, fonts } from '@/theme';
 
 const t = strings.cashier;
 
-type Step = { name: 'cart' } | { name: 'pay' } | { name: 'done'; paidAt: number; undoStock: () => void };
+type Step = { name: 'pay' } | { name: 'done'; lines: Line[]; total: number; paidAt: number; undoStock: () => void };
 
 export default function CashierScreen() {
   const insets = useSafeAreaInsets();
   const menus = useMenus();
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [step, setStep] = useState<Step>({ name: 'cart' });
+  const [step, setStep] = useState<Step>({ name: 'pay' });
+  /** Terpisah dari `step`, supaya isinya tetap tampil selagi halaman bayar menutup. */
+  const [paying, setPaying] = useState(false);
 
   const lines: Line[] = menus.filter((m) => cart[m.id] > 0).map((m) => ({ ...m, qty: cart[m.id] }));
   const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
 
   const change = (id: string, by: number) => setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + by) }));
-  const backToCart = () => setStep({ name: 'cart' });
+  const backToCart = () => setPaying(false);
   const undoSale = (undoStock: () => void) => {
     undoStock();
     backToCart();
+  };
+  const startPay = () => {
+    setStep({ name: 'pay' });
+    setPaying(true);
   };
   const newSale = () => {
     setCart({});
@@ -69,58 +76,63 @@ export default function CashierScreen() {
           </Pressable>
         </View>
 
-        {lines.length === 0 ? (
-          <View style={[styles.card, styles.empty]}>
-            <Icon name="printer" size={24} color={colors.green} />
-            <Text style={styles.emptyTitle}>{t.emptyTitle}</Text>
-            <Text style={[styles.small, styles.center]}>{t.emptyHint}</Text>
-          </View>
-        ) : (
-          <View style={styles.card}>
-            <View style={styles.row}>
-              <Text accessibilityRole="header" style={[styles.cardTitle, styles.flex]}>{t.current}</Text>
-              <Pressable accessibilityRole="button" onPress={() => setCart({})} hitSlop={8} style={styles.clear}>
-                <Text style={styles.clearText}>{t.clear}</Text>
-              </Pressable>
+        <Enter key={lines.length === 0 ? 'kosong' : 'isi'} y={12}>
+          {lines.length === 0 ? (
+            <View style={[styles.card, styles.empty]}>
+              <Icon name="printer" size={24} color={colors.green} />
+              <Text style={styles.emptyTitle}>{t.emptyTitle}</Text>
+              <Text style={[styles.small, styles.center]}>{t.emptyHint}</Text>
             </View>
-            {lines.map((l) => (
-              <View key={l.id} style={[styles.row, styles.line]}>
-                <View style={styles.flex}>
-                  <Text style={styles.name}>{l.name}</Text>
-                  <Text style={styles.small}>{rupiah(l.price * l.qty)}</Text>
-                </View>
-                <View style={styles.stepper}>
-                  <Pressable accessibilityRole="button" accessibilityLabel={t.remove(l.name)} onPress={() => change(l.id, -1)} style={styles.step}>
-                    <Icon name="minus" size={16} color={colors.muted} />
-                  </Pressable>
-                  <Text accessibilityLiveRegion="polite" style={styles.qty}>{l.qty}</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel={t.add(l.name)} onPress={() => change(l.id, 1)} style={styles.step}>
-                    <Icon name="plus" size={16} color={colors.muted} />
-                  </Pressable>
-                </View>
+          ) : (
+            <View style={styles.card}>
+              <View style={styles.row}>
+                <Text accessibilityRole="header" style={[styles.cardTitle, styles.flex]}>{t.current}</Text>
+                <Pressable accessibilityRole="button" onPress={() => setCart({})} hitSlop={8} style={styles.clear}>
+                  <Text style={styles.clearText}>{t.clear}</Text>
+                </Pressable>
               </View>
-            ))}
-            <View style={[styles.row, styles.totalRow]}>
-              <Text style={[styles.totalLabel, styles.flex]}>{t.total}</Text>
-              <Text style={styles.total}>{rupiah(total)}</Text>
+              {lines.map((l) => (
+                <View key={l.id} style={[styles.row, styles.line]}>
+                  <View style={styles.flex}>
+                    <Text style={styles.name}>{l.name}</Text>
+                    <Text style={styles.small}>{rupiah(l.price * l.qty)}</Text>
+                  </View>
+                  <View style={styles.stepper}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={t.remove(l.name)} onPress={() => change(l.id, -1)} style={styles.step}>
+                      <Icon name="minus" size={16} color={colors.muted} />
+                    </Pressable>
+                    <Text accessibilityLiveRegion="polite" style={styles.qty}>{l.qty}</Text>
+                    <Pressable accessibilityRole="button" accessibilityLabel={t.add(l.name)} onPress={() => change(l.id, 1)} style={styles.step}>
+                      <Icon name="plus" size={16} color={colors.muted} />
+                    </Pressable>
+                  </View>
+                </View>
+              ))}
+              <View style={[styles.row, styles.totalRow]}>
+                <Text style={[styles.totalLabel, styles.flex]}>{t.total}</Text>
+                <Text style={styles.total}>{rupiah(total)}</Text>
+              </View>
+              <Button label={t.pay(rupiah(total))} onPress={startPay} />
             </View>
-            <Button label={t.pay(rupiah(total))} onPress={() => setStep({ name: 'pay' })} />
-          </View>
-        )}
+          )}
+        </Enter>
       </ScrollView>
 
       {/* Modal menutupi menu bawah. Tombol kembali Android: bayar -> transaksi, selesai -> transaksi baru. */}
       <Modal
-        visible={step.name !== 'cart'}
+        visible={paying}
+        animationType="slide"
         statusBarTranslucent
         navigationBarTranslucent
         onRequestClose={step.name === 'done' ? newSale : backToCart}>
-        {step.name === 'pay' && (
-          <PaymentView total={total} onEdit={backToCart} onPaid={() => setStep({ name: 'done', paidAt: Date.now(), undoStock: sell(lines) })} />
-        )}
-        {step.name === 'done' && (
-          <ReceiptView lines={lines} total={total} paidAt={step.paidAt} onNew={newSale} onUndo={() => undoSale(step.undoStock)} />
-        )}
+        <Enter key={step.name} x={step.name === 'done' ? 32 : 0} style={styles.flex}>
+          {step.name === 'pay' && (
+            <PaymentView total={total} onEdit={backToCart} onPaid={() => setStep({ name: 'done', lines, total, paidAt: Date.now(), undoStock: sell(lines) })} />
+          )}
+          {step.name === 'done' && (
+            <ReceiptView lines={step.lines} total={step.total} paidAt={step.paidAt} onNew={newSale} onUndo={() => undoSale(step.undoStock)} />
+          )}
+        </Enter>
       </Modal>
     </View>
   );

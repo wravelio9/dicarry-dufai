@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { BackHeader } from '@/components/back-header';
 import { BarChart } from '@/components/bar-chart';
 import { Icon } from '@/components/icon';
+import { Enter } from '@/components/motion';
 import { Page } from '@/components/page';
 import { ask, type Answer } from '@/report/assistant';
 import { MenuPhoto } from '@/stock/parts';
@@ -68,7 +69,7 @@ export default function AskScreen() {
       <BackHeader title={t.title} onBack={() => router.back()} />
       {chat.length === 0 && <Text style={styles.intro}>{t.intro}</Text>}
       {chat.map(({ question, answer }, n) => (
-        <View key={n} style={styles.exchange}>
+        <Enter key={n} y={16} style={styles.exchange}>
           <View style={styles.question}><Text style={styles.questionText}>{question}</Text></View>
           <View accessibilityLiveRegion="polite" style={styles.answer}>
             <View style={styles.row}>
@@ -93,7 +94,7 @@ export default function AskScreen() {
               </View>
             )}
           </View>
-        </View>
+        </Enter>
       ))}
     </Page>
   );

@@ -4,6 +4,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { BackHeader } from '@/components/back-header';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
+import { Enter } from '@/components/motion';
 import { Page } from '@/components/page';
 import { rupiah } from '@/lib/format';
 import { DAYS } from '@/report/data';
@@ -39,7 +40,7 @@ export default function SheetsScreen() {
       </View>
 
       {connected && (
-        <>
+        <Enter y={12} style={styles.content}>
           <View style={styles.card}>
             <Text accessibilityRole="header" style={styles.name}>{t.latest}</Text>
             <View style={[styles.row, styles.head]}>
@@ -73,7 +74,7 @@ export default function SheetsScreen() {
               </View>
             ))}
           </View>
-        </>
+        </Enter>
       )}
     </Page>
   );
@@ -81,6 +82,7 @@ export default function SheetsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  content: { gap: 12 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: colors.greenSoft },
   statusOff: { backgroundColor: colors.cream },
   tile: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },

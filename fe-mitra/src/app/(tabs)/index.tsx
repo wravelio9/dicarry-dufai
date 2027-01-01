@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
+import { Enter } from '@/components/motion';
 import { fetchHome, setStoreOpen, UserError, type Home } from '@/home/api';
 import { OrdersCard } from '@/home/orders-card';
 import { ProfitCard } from '@/home/profit-card';
@@ -100,7 +101,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {home.merchant.is_open && <OrdersCard orders={home.orders} receivedAt={loaded.at} />}
+            {home.merchant.is_open && <Enter y={-16}><OrdersCard orders={home.orders} receivedAt={loaded.at} /></Enter>}
             <ProfitCard home={home} busy={busy} onToggle={() => toggle(home.merchant)} />
 
             <Link href="/kasir" asChild>

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
+import { Enter } from '@/components/motion';
 import { Pill, type Tone } from '@/components/pill';
 import { countdown, rupiah } from '@/lib/format';
 import { itemsText, moveOrder, orderTotal, secondsLeft, useOrders, type Order, type Status } from '@/orders/store';
@@ -53,20 +54,22 @@ export default function OrdersScreen() {
         ))}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={styles.content}>
-        {visible.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
-        {visible.map((s) => (
-          <View key={s.key} style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: ICON_TILE[s.tone] }]}>
-                <Icon name={s.icon} size={16} color={s.tone === 'clay' ? colors.danger : colors.text} />
+      <ScrollView>
+        <Enter key={filter} y={12} style={styles.content}>
+          {visible.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
+          {visible.map((s) => (
+            <View key={s.key} style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <View style={[styles.sectionIcon, { backgroundColor: ICON_TILE[s.tone] }]}>
+                  <Icon name={s.icon} size={16} color={s.tone === 'clay' ? colors.danger : colors.text} />
+                </View>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>{t.sections[s.key]}</Text>
+                <Pill text={t.count(s.orders.length)} tone={s.tone} />
               </View>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>{t.sections[s.key]}</Text>
-              <Pill text={t.count(s.orders.length)} tone={s.tone} />
+              {s.orders.map((o) => <OrderCard key={o.id} order={o} now={now} />)}
             </View>
-            {s.orders.map((o) => <OrderCard key={o.id} order={o} now={now} />)}
-          </View>
-        ))}
+          ))}
+        </Enter>
       </ScrollView>
     </View>
   );

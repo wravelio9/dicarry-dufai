@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BarChart } from '@/components/bar-chart';
 import { Icon } from '@/components/icon';
+import { Enter } from '@/components/motion';
 import { Segmented } from '@/components/segmented';
 import { BestPill, changeOf, TrendPill } from '@/components/trend-pill';
 import { rupiah } from '@/lib/format';
@@ -66,42 +67,44 @@ export default function ReportScreen() {
           options={(['day', 'month', 'year'] as const).map((key) => ({ key, label: t.periods[key] }))}
         />
 
-        <View style={styles.profit}>
-          <Text style={styles.label}>{t.profit}</Text>
-          <View style={styles.amountRow}>
-            <Text style={styles.amount}>{rupiah(profitOf(totals))}</Text>
-            {period === 'year' && <BestPill text={t.best(strings.months[best].slice(0, 3))} />}
-            {change != null && <TrendPill change={change} />}
-          </View>
-          <BarChart bars={bars} />
-        </View>
-
-        <View style={styles.card}>
-          {ROWS.map(({ key, color }) => (
-            <View key={key} style={styles.row}>
-              <View style={styles.rowText}>
-                <Text style={styles.label}>{t.rows[key]}</Text>
-                <Text style={styles.value}>{rupiah(totals[key])}</Text>
-              </View>
-              <View style={[styles.bar, { backgroundColor: color, width: `${Math.min(100, (totals[key] / Math.max(1, totals.revenue)) * 100)}%` }]} />
+        <Enter key={period} y={12} style={styles.period}>
+          <View style={styles.profit}>
+            <Text style={styles.label}>{t.profit}</Text>
+            <View style={styles.amountRow}>
+              <Text style={styles.amount}>{rupiah(profitOf(totals))}</Text>
+              {period === 'year' && <BestPill text={t.best(strings.months[best].slice(0, 3))} />}
+              {change != null && <TrendPill change={change} />}
             </View>
-          ))}
-        </View>
-
-        <View style={styles.actions}>
-          <Action href="/laporan/sheets" icon="table-2" label={t.sheets} />
-          <Action href="/laporan/tanya" icon="sparkles" label={t.ask} primary />
-        </View>
-
-        {period === 'day' && (
-          <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.value}>{t.prepare}</Text>
-            <Text style={styles.forecast}>{t.forecast(FORECAST.low, FORECAST.high, FORECAST.menu)}</Text>
-            <Text style={styles.small}>{t.forecastBasis(FORECAST.basis)}</Text>
+            <BarChart bars={bars} />
           </View>
-        )}
-        {period === 'month' && <Text style={styles.small}>{t.comparedTo(strings.months[month - 1], rupiah(lastMonth))}</Text>}
-        {period === 'year' && <Text style={styles.small}>{t.perMonth(strings.months[0], strings.months[month])}</Text>}
+
+          <View style={styles.card}>
+            {ROWS.map(({ key, color }) => (
+              <View key={key} style={styles.row}>
+                <View style={styles.rowText}>
+                  <Text style={styles.label}>{t.rows[key]}</Text>
+                  <Text style={styles.value}>{rupiah(totals[key])}</Text>
+                </View>
+                <View style={[styles.bar, { backgroundColor: color, width: `${Math.min(100, (totals[key] / Math.max(1, totals.revenue)) * 100)}%` }]} />
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.actions}>
+            <Action href="/laporan/sheets" icon="table-2" label={t.sheets} />
+            <Action href="/laporan/tanya" icon="sparkles" label={t.ask} primary />
+          </View>
+
+          {period === 'day' && (
+            <View style={styles.card}>
+              <Text accessibilityRole="header" style={styles.value}>{t.prepare}</Text>
+              <Text style={styles.forecast}>{t.forecast(FORECAST.low, FORECAST.high, FORECAST.menu)}</Text>
+              <Text style={styles.small}>{t.forecastBasis(FORECAST.basis)}</Text>
+            </View>
+          )}
+          {period === 'month' && <Text style={styles.small}>{t.comparedTo(strings.months[month - 1], rupiah(lastMonth))}</Text>}
+          {period === 'year' && <Text style={styles.small}>{t.perMonth(strings.months[0], strings.months[month])}</Text>}
+        </Enter>
       </ScrollView>
     </View>
   );
@@ -121,6 +124,7 @@ function Action({ href, icon, label, primary }: { href: Href; icon: ComponentPro
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   content: { gap: 12, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 24 },
+  period: { gap: 12 },
   header: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24, color: colors.text },
   small: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.muted },

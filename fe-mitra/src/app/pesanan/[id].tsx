@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader } from '@/components/back-header';
 import { Button } from '@/components/button';
 import { MenuLine } from '@/components/menu-line';
+import { Enter } from '@/components/motion';
 import { Notice } from '@/components/notice';
 import { Pill } from '@/components/pill';
 import { clock, countdown, rupiah } from '@/lib/format';
@@ -33,7 +34,7 @@ export default function OrderScreen() {
           {order.note && <Text style={styles.note}>{t.note(order.note)}</Text>}
         </View>
       )}
-      {order ? <Actions order={order} /> : <Closed />}
+      <Enter key={order?.status} y={12} style={styles.actions}>{order ? <Actions order={order} /> : <Closed />}</Enter>
     </ScrollView>
   );
 }
@@ -123,6 +124,7 @@ function Closed() {
 const styles = StyleSheet.create({
   screen: { backgroundColor: colors.page },
   content: { gap: 12, paddingHorizontal: 14 },
+  actions: { gap: 12 },
   card: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   buyer: { marginBottom: 2, fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, color: colors.text },
   note: { marginTop: 10, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, overflow: 'hidden', fontFamily: fonts.regular, fontSize: 12, color: colors.text, backgroundColor: colors.cream },
