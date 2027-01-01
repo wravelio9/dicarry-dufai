@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* Warna sama dengan fe-mitra/src/theme.ts. */
+@theme {
+  --color-page: #fdfbf7;
+  --color-card: #ffffff;
+  --color-line: #f0eae0;
+  --color-ink: #382e28;
+  --color-muted: #71665c;
+  --color-green: #5e714e;
+  --color-green-dark: #4c6a49;
+  --color-green-soft: #e1e8d6;
+  --color-chip: #a9b794;
+  --color-clay-soft: #efe1d6;
+  --color-cream: #f2ebde;
+  --color-danger: #954b36;
+
+  --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+  --font-title: 'Bricolage Grotesque Variable', sans-serif;
+
+  /* easeOutCubic, sama dengan gerakan di aplikasi Mitra. */
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-out);
+
+  --animate-enter: enter 420ms var(--ease-out) both;
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-sm text-ink antialiased;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-green-dark);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
