@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -13,9 +13,10 @@ import { strings } from '@/strings';
 import { colors, fonts } from '@/theme';
 
 const t = strings.stock;
-const toList = () => router.dismissTo('/stok');
 
 export default function NewIngredientScreen() {
+  const { dari } = useLocalSearchParams<{ dari?: 'resep' }>();
+  const close = () => (dari === 'resep' ? router.back() : router.dismissTo('/stok'));
   const ingredients = useIngredients();
   const [name, setName] = useState('');
   const [unit, setUnit] = useState<BaseUnit>('g');
@@ -25,13 +26,13 @@ export default function NewIngredientScreen() {
   const trimmed = name.trim();
   const duplicate = ingredients.some((i) => i.name.toLowerCase() === trimmed.toLowerCase());
   const save = () => {
-    toList();
+    close();
     addIngredient({ name: trimmed, unit, low: low === '' ? undefined : Number(low) });
   };
 
   return (
     <Page footer={<Button disabled={trimmed === '' || duplicate} label={t.saveIngredient} onPress={save} />}>
-      <BackHeader title={t.newIngredient} onBack={toList} />
+      <BackHeader title={t.newIngredient} onBack={close} />
       <Text style={styles.label}>{t.name}</Text>
       <TextInput
         accessibilityLabel={t.name}

@@ -7,6 +7,7 @@ import { Icon } from './icon';
 const TONES = {
   green: { backgroundColor: colors.greenSoft, icon: colors.green },
   cream: { backgroundColor: colors.cream, icon: colors.danger },
+  info: { backgroundColor: colors.cream, icon: colors.green },
   clay: { backgroundColor: colors.claySoft, icon: colors.danger },
   warm: { backgroundColor: '#D2AE99', icon: colors.text },
 };

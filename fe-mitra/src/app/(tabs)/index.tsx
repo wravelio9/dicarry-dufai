@@ -1,6 +1,6 @@
 import { Link, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentProps } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
@@ -115,8 +115,8 @@ export default function HomeScreen() {
             </Link>
 
             <View style={styles.actions}>
-              <Action icon="mic" label={strings.speak} />
-              <Action icon="camera" label={strings.scanReceipt} />
+              <Action href="/suara" icon="mic" label={strings.speak} />
+              <Action href="/nota" icon="camera" label={strings.scanReceipt} />
             </View>
 
             {(home.low_stock.length > 0 || home.menus_without_recipe > 0) && (
@@ -138,15 +138,14 @@ export default function HomeScreen() {
   );
 }
 
-function Action({ icon, label }: { icon: IconName; label: string }) {
+function Action({ icon, label, href }: { icon: IconName; label: string; href: Href }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => Alert.alert(label, strings.featureSoon)}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
-      <Icon name={icon} color={colors.card} />
-      <Text style={styles.actionText}>{label}</Text>
-    </Pressable>
+    <Link href={href} asChild>
+      <Pressable accessibilityRole="button" style={styles.action}>
+        <Icon name={icon} color={colors.card} />
+        <Text style={styles.actionText}>{label}</Text>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -164,7 +163,6 @@ function Check({ icon, color, label, href }: { icon: IconName; color: string; la
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  pressed: { opacity: 0.7 },
   screen: { flex: 1, backgroundColor: colors.page },
   content: { gap: 18, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },

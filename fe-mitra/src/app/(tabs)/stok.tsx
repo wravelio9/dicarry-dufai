@@ -1,13 +1,15 @@
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useMenus } from '@/cashier/menus';
 import { Icon } from '@/components/icon';
 import { Segmented } from '@/components/segmented';
 import { isLow, type Ingredient } from '@/stock/movement';
 import { DeleteButton, DeleteSheet, UnitIcon } from '@/stock/parts';
-import { useIngredients } from '@/stock/store';
+import { RecipeList } from '@/stock/recipe-list';
+import { useIngredients, useRecipes } from '@/stock/store';
 import { quantity, UNITS } from '@/stock/units';
 import { strings } from '@/strings';
 import { colors, fonts } from '@/theme';
@@ -17,20 +19,28 @@ const t = strings.stock;
 export default function StockScreen() {
   const insets = useSafeAreaInsets();
   const ingredients = useIngredients();
+  const menus = useMenus();
+  const recipes = useRecipes();
   const [tab, setTab] = useState<'ingredients' | 'menus'>('ingredients');
   const [deleting, setDeleting] = useState<Ingredient | null>(null);
+
+  const withoutRecipe = menus.find((m) => !recipes[m.id]);
+  const addHref: Href | undefined = tab === 'ingredients' ? '/stok/baru'
+    : withoutRecipe && { pathname: '/resep/[id]', params: { id: withoutRecipe.id } };
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>{strings.tabs.stock}</Text>
-          <Link href="/stok/baru" asChild>
-            <Pressable accessibilityRole="button" style={styles.add}>
-              <Icon name="plus" size={16} color={colors.green} />
-              <Text style={styles.addText}>{t.newIngredient}</Text>
-            </Pressable>
-          </Link>
+          {addHref && (
+            <Link href={addHref} asChild>
+              <Pressable accessibilityRole="button" style={styles.add}>
+                <Icon name="plus" size={16} color={colors.green} />
+                <Text style={styles.addText}>{tab === 'menus' ? strings.recipes.create : t.newIngredient}</Text>
+              </Pressable>
+            </Link>
+          )}
         </View>
         <Segmented
           value={tab}
@@ -38,7 +48,7 @@ export default function StockScreen() {
           options={[{ key: 'ingredients', label: t.ingredients }, { key: 'menus', label: t.menus }]}
         />
 
-        {tab === 'menus' && <Text style={styles.empty}>{strings.comingSoon}</Text>}
+        {tab === 'menus' && <RecipeList />}
         {tab === 'ingredients' && ingredients.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
         {tab === 'ingredients' && ingredients.length > 0 && (
           <View style={styles.card}>
@@ -70,7 +80,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.page },
   content: { gap: 12, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 24 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24, color: colors.text },
   add: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, borderRadius: 13, backgroundColor: colors.greenSoft },
   addText: { fontFamily: fonts.bold, fontSize: 12, color: colors.green },
