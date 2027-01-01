@@ -1,16 +1,15 @@
 import { Flag, House, ShieldCheck, Soup } from 'lucide-react'
 
-import { newReports } from '../merchants/sample-data'
 import { strings } from '../strings'
 
-const navItem = 'flex h-12 shrink-0 items-center gap-3 rounded-xl px-4 font-semibold -outline-offset-2'
+const navLink =
+  'flex h-12 shrink-0 items-center gap-3 rounded-xl px-4 font-semibold -outline-offset-2 transition hover:bg-page active:scale-97 aria-[current]:bg-green-soft aria-[current]:text-green-dark'
+const badgeStyle =
+  'ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-clay-soft px-1.5 text-xs font-bold text-danger tabular-nums'
 
-export function Sidebar({ inDetail, pending }: { inDetail: boolean; pending: number }) {
-  const soon = [
-    { label: strings.nav.approvals, icon: ShieldCheck, badge: pending },
-    { label: strings.nav.reports, icon: Flag, badge: newReports },
-  ]
+type Props = { page: 'dashboard' | 'detail' | 'approvals' | 'reports'; pending: number; newReports: number }
 
+export function Sidebar({ page, pending, newReports }: Props) {
   return (
     <aside className="border-b border-line bg-card p-4 lg:sticky lg:top-0 lg:h-svh lg:w-62 lg:shrink-0 lg:border-r lg:border-b-0 lg:px-5 lg:py-6">
       <div className="flex items-center gap-3 lg:px-1">
@@ -23,19 +22,20 @@ export function Sidebar({ inDetail, pending }: { inDetail: boolean; pending: num
         </div>
       </div>
       <nav aria-label={strings.menu} className="mt-4 flex gap-1 overflow-x-auto lg:mt-5 lg:flex-col">
-        <a href="#/" aria-current={inDetail ? 'true' : 'page'} className={`${navItem} bg-green-soft text-green-dark`}>
+        <a href="#/" aria-current={page === 'dashboard' ? 'page' : page === 'detail' || undefined} className={navLink}>
           <House size={18} aria-hidden />
           {strings.nav.dashboard}
         </a>
-        {soon.map(({ label, icon: Icon, badge }) => (
-          <button key={label} type="button" disabled title={strings.soon} className={navItem}>
-            <Icon size={18} aria-hidden />
-            {label}
-            <span className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-clay-soft px-1.5 text-xs font-bold text-danger tabular-nums">
-              {badge}
-            </span>
-          </button>
-        ))}
+        <a href="#/persetujuan" aria-current={page === 'approvals' ? 'page' : undefined} className={navLink}>
+          <ShieldCheck size={18} aria-hidden />
+          {strings.nav.approvals}
+          <span className={badgeStyle}>{pending}</span>
+        </a>
+        <a href="#/laporan" aria-current={page === 'reports' ? 'page' : undefined} className={navLink}>
+          <Flag size={18} aria-hidden />
+          {strings.nav.reports}
+          <span className={badgeStyle}>{newReports}</span>
+        </a>
       </nav>
     </aside>
   )

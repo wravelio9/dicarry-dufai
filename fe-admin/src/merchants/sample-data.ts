@@ -10,7 +10,9 @@ type Case = Pick<Merchant, 'documents' | 'history'>
 
 /** `time` memakai format "DD JJ:MM", semuanya Desember 2026. */
 const at = (time: string) => `2026-12-${time.replace(' ', 'T')}`
-const doc = (type: DocumentType, status: MerchantDocument['status']): MerchantDocument => ({ type, status })
+const doc = (type: DocumentType, status: MerchantDocument['status'], submitted?: string): MerchantDocument => ({
+  type, status, submittedAt: submitted && at(submitted),
+})
 const approvedDoc = (type: DocumentType, time: string, note = 'Nadia: nomor dan nama cocok'): HistoryEvent => ({
   type: 'approved', title: `${strings.document[type]} disetujui`, note, summary: `${shortName[type]} disetujui`, at: at(time),
 })
@@ -37,7 +39,7 @@ const registered = (time: string): HistoryEvent => ({
 const featured: Sample[] = [
   {
     name: 'Geprek Bu Rini', food: 'chicken', kind: 'Keliling', status: 'approved',
-    documents: [doc('halal', 'approved'), doc('nib', 'approved'), doc('pirt', 'pending')],
+    documents: [doc('halal', 'approved'), doc('nib', 'approved'), doc('pirt', 'pending', '29 08:00')],
     history: [
       approvedDoc('halal', '29 19:12'), submittedDoc('halal', '27 09:40', 'dikirim ulang'),
       rejectedDoc('halal', '26 16:05', 'Foto terpotong', 'Arif: foto terpotong, mohon foto ulang'),
@@ -46,7 +48,7 @@ const featured: Sample[] = [
   },
   {
     name: 'Batagor Mang Asep', food: 'soup', kind: 'Keliling', status: 'pending',
-    documents: [doc('halal', 'pending')], history: [submittedDoc('halal', '27 10:25'), registered('26 15:30')],
+    documents: [doc('halal', 'pending', '27 10:25')], history: [submittedDoc('halal', '27 10:25'), registered('26 15:30')],
   },
   { name: 'Kue Cubit Kiki', food: 'cake', kind: 'Booth', status: 'pending', documents: [], history: [registered('28 13:05')] },
   {
@@ -88,7 +90,7 @@ const extras: [Status, number, Case[]][] = [
     { documents: [], history: [rejectedProfile('12 09:05', 'Lokasi tidak jelas'), registered('11 20:50')] },
   ]],
   ['pending', 5, [
-    { documents: [doc('halal', 'pending')], history: [submittedDoc('halal', '26 13:15'), registered('25 17:20')] },
+    { documents: [doc('halal', 'pending', '26 13:15')], history: [submittedDoc('halal', '26 13:15'), registered('25 17:20')] },
     { documents: [], history: [registered('26 08:40')] },
     { documents: [doc('nib', 'approved')], history: [approvedDoc('nib', '25 16:00'), registered('24 19:10')] },
   ]],
@@ -114,10 +116,16 @@ export const sampleMerchants: Merchant[] = [...featured, ...generated].map((m, i
   ...m,
   id,
   area: areas[id % areas.length],
+  documents: m.documents.map((d) => ({
+    ...d,
+    number: `Contoh-${String(id + 1).padStart(3, '0')}`,
+    holder: m.name,
+    // NIB tidak punya masa berlaku.
+    validUntil: d.type === 'nib' ? undefined : '2029-05-12',
+  })),
   joinedAt: m.history.find((e) => e.title === 'Profil mitra disetujui')?.at,
   history: m.history.map((e) => (e.type === 'registered' ? { ...e, note: `${m.kind}, ${categories[m.food].toLowerCase()}` } : e)),
 }))
 
-export const newReports = 2
 // Nama admin contoh, diganti dari sesi login nanti.
 export const ADMIN = 'Nadia'

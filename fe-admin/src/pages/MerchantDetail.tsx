@@ -1,8 +1,9 @@
-import { Ban, Check, Clock, ShieldCheck, Store, X, type LucideIcon } from 'lucide-react'
+import { Ban, Check, Clock, Flag, ShieldCheck, Store, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { categories, dateTime, longDate, type HistoryType, type Merchant } from '../merchants/model'
-import { button, dangerButton, FoodTile, PageHeader, Select, StatusPill } from '../components/ui'
+import { ReasonDialog } from '../components/ReasonDialog'
+import { dangerButton, FoodTile, PageHeader, Select, StatusPill } from '../components/ui'
 import { strings } from '../strings'
 
 const eventStyle: Record<HistoryType, { icon: LucideIcon; tone: string }> = {
@@ -11,6 +12,7 @@ const eventStyle: Record<HistoryType, { icon: LucideIcon; tone: string }> = {
   submitted: { icon: Clock, tone: 'bg-cream text-green-dark' },
   registered: { icon: Store, tone: 'bg-cream text-green-dark' },
   suspended: { icon: Ban, tone: 'bg-clay-soft text-danger' },
+  report: { icon: Flag, tone: 'bg-cream text-green-dark' },
 }
 
 const card = 'animate-enter rounded-2xl border border-line bg-card p-5'
@@ -19,7 +21,6 @@ type Props = { merchant: Merchant; onSuspend: (reason: string) => void }
 
 export function MerchantDetail({ merchant, onSuspend }: Props) {
   const [action, setAction] = useState<HistoryType | 'all'>('all')
-  const [reason, setReason] = useState('')
   const main = useRef<HTMLElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -131,38 +132,17 @@ export function MerchantDetail({ merchant, onSuspend }: Props) {
         </section>
       </div>
 
-      <dialog
+      <ReasonDialog
         ref={dialog}
-        aria-labelledby="suspend-title"
-        onClose={() => setReason('')}
-        className="m-auto w-[min(28rem,calc(100%-2rem))] translate-y-3 rounded-2xl bg-card p-6 text-ink opacity-0 transition-all transition-discrete duration-250 backdrop:bg-ink/40 open:translate-y-0 open:opacity-100 starting:open:translate-y-3 starting:open:opacity-0"
-      >
-        <form
-          method="dialog"
-          onSubmit={() => {
-            onSuspend(reason)
-            setAction('all')
-          }}
-        >
-          <h2 id="suspend-title" className="font-title text-xl font-bold">{strings.suspendTitle(merchant.name)}</h2>
-          <p className="mt-1 text-muted">{strings.suspendHint}</p>
-          <label className="mt-4 block font-semibold">
-            {strings.reason}
-            <textarea
-              required
-              rows={3}
-              maxLength={300}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="mt-1 block w-full resize-none rounded-xl border border-line bg-page p-3 font-normal transition-colors hover:border-chip"
-            />
-          </label>
-          <div className="mt-4 flex items-center justify-end gap-2">
-            <button type="button" className={`${button} h-12`} onClick={() => dialog.current?.close()}>{strings.cancel}</button>
-            <button type="submit" className={dangerButton} disabled={!reason.trim()}>{strings.suspend}</button>
-          </div>
-        </form>
-      </dialog>
+        title={strings.suspendTitle(merchant.name)}
+        hint={strings.suspendHint}
+        submit={strings.suspend}
+        danger
+        onSubmit={(reason) => {
+          onSuspend(reason)
+          setAction('all')
+        }}
+      />
     </main>
   )
 }

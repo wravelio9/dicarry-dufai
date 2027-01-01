@@ -5,7 +5,6 @@ import {
   documentSummary, filterMerchants, isHalalPending, KINDS, PAGE_SIZE, shortDate, STATUSES,
   type Filter, type Kind, type Merchant, type Status,
 } from '../merchants/model'
-import { newReports } from '../merchants/sample-data'
 import { button, field, FoodTile, PageHeader, Select, StatusPill } from '../components/ui'
 import { strings } from '../strings'
 
@@ -20,7 +19,7 @@ const headers = [
   { label: columns.history, width: 'w-[21%]' },
 ]
 
-export function Dashboard({ merchants }: { merchants: Merchant[] }) {
+export function Dashboard({ merchants, newReports }: { merchants: Merchant[]; newReports: number }) {
   const [filter, setFilter] = useState(noFilter)
   const [page, setPage] = useState(0)
 

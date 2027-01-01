@@ -1,3 +1,5 @@
+import { strings } from '../strings.ts'
+
 export const KINDS = ['Keliling', 'Booth', 'Warung', 'Usaha rumahan'] as const
 export const STATUSES = ['pending', 'approved', 'rejected', 'suspended'] as const
 export const PAGE_SIZE = 7
@@ -7,8 +9,17 @@ export type Status = (typeof STATUSES)[number]
 export type Food = 'chicken' | 'soup' | 'cake' | 'martabak' | 'drink' | 'home'
 
 export type DocumentType = 'halal' | 'nib' | 'pirt'
-export type MerchantDocument = { type: DocumentType; status: Exclude<Status, 'suspended'> }
-export type HistoryType = 'approved' | 'rejected' | 'submitted' | 'registered' | 'suspended'
+export type MerchantDocument = {
+  type: DocumentType
+  status: Exclude<Status, 'suspended'>
+  number?: string
+  holder?: string
+  validUntil?: string
+  submittedAt?: string
+}
+/** Yang diputuskan admin: profil toko atau salah satu dokumennya. */
+export type Subject = 'profile' | DocumentType
+export type HistoryType = 'approved' | 'rejected' | 'submitted' | 'registered' | 'suspended' | 'report'
 /** `summary` adalah versi pendek untuk kolom "Riwayat terakhir". */
 export type HistoryEvent = { type: HistoryType; title: string; note: string; summary: string; at: string }
 
@@ -60,4 +71,48 @@ export function suspendMerchant(merchant: Merchant, admin: string, reason: strin
 
 export const categories: Record<Food, string> = {
   chicken: 'Ayam dan nasi', soup: 'Makanan berkuah', cake: 'Kue', martabak: 'Martabak', drink: 'Minuman', home: 'Masakan rumahan',
+}
+
+export const registeredAt = (m: Merchant) => m.history.findLast((e) => e.type === 'registered')?.at ?? ''
+
+/** Dokumen diperiksa lebih dulu, profil belakangan. Mitra yang ditangguhkan tidak masuk antrean. */
+export function pendingSubjects(m: Merchant): Subject[] {
+  if (m.status === 'suspended') return []
+  const documents = m.documents.filter((d) => d.status === 'pending').map((d) => d.type)
+  return m.status === 'pending' ? [...documents, 'profile'] : documents
+}
+
+export function waitingSince(m: Merchant) {
+  const [subject] = pendingSubjects(m)
+  return m.documents.find((d) => d.type === subject)?.submittedAt ?? registeredAt(m)
+}
+
+/** Yang paling lama menunggu di urutan pertama. */
+export const reviewQueue = (list: Merchant[]) =>
+  list.filter((m) => pendingSubjects(m).length > 0).sort((a, b) => waitingSince(a).localeCompare(waitingSince(b)))
+
+export function waitingLabel(since: string, now: number) {
+  const hours = Math.max(1, Math.floor((now - new Date(since).getTime()) / 3_600_000))
+  return hours < 24 ? `${hours} jam` : `${Math.floor(hours / 24)} hari`
+}
+
+export type Decision = { subject: Subject; approved: boolean; reason: string; detail?: string }
+
+/** Keputusan atas hal yang sudah tidak menunggu diabaikan, jadi klik ganda tidak mencatat dua kali. */
+export function decide(merchant: Merchant, { subject, approved, reason, detail }: Decision, admin: string, at: string): Merchant {
+  if (!pendingSubjects(merchant).includes(subject)) return merchant
+  const status = approved ? 'approved' : 'rejected'
+  const name = subject === 'profile' ? 'Profil mitra' : strings.document[subject]
+  const short = subject === 'profile' ? 'Profil' : shortName[subject]
+  const note = [reason, detail ?? ''].map((part) => part.trim()).filter(Boolean)
+  const event: HistoryEvent = {
+    type: status,
+    title: `${name} ${approved ? 'disetujui' : 'ditolak'}`,
+    note: `${admin}: ${note.join('. ')}`,
+    summary: approved ? `${short} disetujui` : reason.trim(),
+    at,
+  }
+  const history = [event, ...merchant.history]
+  if (subject === 'profile') return { ...merchant, status, joinedAt: approved ? at : merchant.joinedAt, history }
+  return { ...merchant, documents: merchant.documents.map((d) => (d.type === subject ? { ...d, status } : d)), history }
 }

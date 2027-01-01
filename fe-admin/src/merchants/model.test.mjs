@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { documentSummary, filterMerchants, isHalalPending, suspendMerchant } from './model.ts'
+import { decide, documentSummary, filterMerchants, isHalalPending, pendingSubjects, reviewQueue, suspendMerchant, waitingLabel, waitingSince } from './model.ts'
 import { sampleMerchants as merchants } from './sample-data.ts'
 
 const all = { status: 'all', kind: 'all', query: '' }
@@ -48,4 +48,44 @@ test('menangguhkan mitra mencatat pelaku, waktu, dan alasan', () => {
   assert.equal(after.history[0].note, 'Nadia: Banyak laporan')
   assert.equal(after.history[0].at, at)
   assert.equal(merchants[0].status, 'approved')
+})
+
+const named = (name) => merchants.find((m) => m.name === name)
+const at = '2026-12-30T10:00'
+
+test('antrean berisi profil atau dokumen yang menunggu, terlama lebih dulu', () => {
+  const queue = reviewQueue(merchants)
+  assert.equal(queue.length, 8)
+  assert.deepEqual(queue.map(waitingSince), queue.map(waitingSince).toSorted())
+  assert.deepEqual(pendingSubjects(named('Batagor Mang Asep')), ['halal', 'profile'])
+  assert.deepEqual(pendingSubjects(named('Geprek Bu Rini')), ['pirt'])
+  assert.deepEqual(pendingSubjects(named('Bakso Pak Darmi')), [])
+})
+
+test('menyetujui dokumen tidak menyetujui profil, dan tidak tercatat dua kali', () => {
+  const decision = { subject: 'halal', approved: true, reason: ' Cocok ' }
+  const after = decide(named('Batagor Mang Asep'), decision, 'Nadia', at)
+  assert.equal(after.status, 'pending')
+  assert.equal(after.documents[0].status, 'approved')
+  assert.equal(after.history[0].note, 'Nadia: Cocok')
+  assert.deepEqual(pendingSubjects(after), ['profile'])
+  assert.equal(decide(after, decision, 'Nadia', at), after)
+})
+
+test('keputusan profil mengubah status mitra', () => {
+  const kiki = named('Kue Cubit Kiki')
+  const approved = decide(kiki, { subject: 'profile', approved: true, reason: 'Lengkap' }, 'Nadia', at)
+  assert.equal(approved.status, 'approved')
+  assert.equal(approved.joinedAt, at)
+  const rejected = decide(kiki, { subject: 'profile', approved: false, reason: 'Lokasi tidak jelas', detail: 'Kirim ulang' }, 'Nadia', at)
+  assert.equal(rejected.status, 'rejected')
+  assert.equal(rejected.history[0].note, 'Nadia: Lokasi tidak jelas. Kirim ulang')
+  assert.equal(rejected.history[0].summary, 'Lokasi tidak jelas')
+})
+
+test('lama menunggu dalam jam lalu hari', () => {
+  const now = new Date('2026-12-30T10:00').getTime()
+  assert.equal(waitingLabel('2026-12-30T09:50', now), '1 jam')
+  assert.equal(waitingLabel('2026-12-30T02:00', now), '8 jam')
+  assert.equal(waitingLabel('2026-12-28T09:00', now), '2 hari')
 })
