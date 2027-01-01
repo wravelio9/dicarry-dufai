@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
+import { easeOut } from '@/components/motion';
 import { strings } from '@/strings';
 import { colors, fonts } from '@/theme';
 
@@ -22,6 +23,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: 'shift',
+        transitionSpec: { animation: 'timing', config: easeOut() },
         tabBarActiveTintColor: colors.green,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: styles.label,

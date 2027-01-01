@@ -5,7 +5,9 @@ import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/70
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Platform, StyleSheet } from 'react-native';
 
+import { Enter } from '@/components/motion';
 import { colors } from '@/theme';
 
 // Tombol kembali dari halaman detail selalu punya tujuan, juga saat dibuka langsung.
@@ -24,7 +26,17 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.page },
+          animation: Platform.OS === 'android' ? 'slide_from_right' : 'default',
+        }}
+        // Stack tidak punya animasi di web.
+        screenLayout={({ children }) => (Platform.OS === 'web' ? <Enter x={32} style={styles.flex}>{children}</Enter> : <>{children}</>)}
+      />
     </>
   );
 }
+
+const styles = StyleSheet.create({ flex: { flex: 1 } });

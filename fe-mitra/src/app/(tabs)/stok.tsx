@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMenus } from '@/cashier/menus';
 import { Icon } from '@/components/icon';
+import { Enter } from '@/components/motion';
 import { Segmented } from '@/components/segmented';
 import { isLow, type Ingredient } from '@/stock/movement';
 import { DeleteButton, DeleteSheet, UnitIcon } from '@/stock/parts';
@@ -48,28 +49,30 @@ export default function StockScreen() {
           options={[{ key: 'ingredients', label: t.ingredients }, { key: 'menus', label: t.menus }]}
         />
 
-        {tab === 'menus' && <RecipeList />}
-        {tab === 'ingredients' && ingredients.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
-        {tab === 'ingredients' && ingredients.length > 0 && (
-          <View style={styles.card}>
-            {ingredients.map((i, index) => (
-              <View key={i.id} style={[styles.row, index > 0 && styles.divider]}>
-                <UnitIcon unit={i.unit} />
-                <View style={styles.flex}>
-                  <Text style={styles.name}>{i.name}</Text>
-                  <Text style={[styles.small, isLow(i) && styles.low]}>{isLow(i) ? t.low : t.countedPer(UNITS[i.unit].long)}</Text>
+        <Enter key={tab} x={tab === 'menus' ? 24 : -24} style={styles.list}>
+          {tab === 'menus' && <RecipeList />}
+          {tab === 'ingredients' && ingredients.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
+          {tab === 'ingredients' && ingredients.length > 0 && (
+            <View style={styles.card}>
+              {ingredients.map((i, index) => (
+                <View key={i.id} style={[styles.row, index > 0 && styles.divider]}>
+                  <UnitIcon unit={i.unit} />
+                  <View style={styles.flex}>
+                    <Text style={styles.name}>{i.name}</Text>
+                    <Text style={[styles.small, isLow(i) && styles.low]}>{isLow(i) ? t.low : t.countedPer(UNITS[i.unit].long)}</Text>
+                  </View>
+                  <Text style={[styles.name, isLow(i) && styles.low]}>{quantity(i.stock, i.unit)}</Text>
+                  <Link href={{ pathname: '/stok/[id]', params: { id: i.id } }} asChild>
+                    <Pressable accessibilityRole="button" accessibilityLabel={t.addTo(i.name)} hitSlop={3} style={styles.plus}>
+                      <Icon name="plus" size={18} color={colors.green} />
+                    </Pressable>
+                  </Link>
+                  <DeleteButton name={i.name} onPress={() => setDeleting(i)} />
                 </View>
-                <Text style={[styles.name, isLow(i) && styles.low]}>{quantity(i.stock, i.unit)}</Text>
-                <Link href={{ pathname: '/stok/[id]', params: { id: i.id } }} asChild>
-                  <Pressable accessibilityRole="button" accessibilityLabel={t.addTo(i.name)} hitSlop={3} style={styles.plus}>
-                    <Icon name="plus" size={18} color={colors.green} />
-                  </Pressable>
-                </Link>
-                <DeleteButton name={i.name} onPress={() => setDeleting(i)} />
-              </View>
-            ))}
-          </View>
-        )}
+              ))}
+            </View>
+          )}
+        </Enter>
       </ScrollView>
       <DeleteSheet ingredient={deleting} onClose={() => setDeleting(null)} />
     </View>
@@ -80,6 +83,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.page },
   content: { gap: 12, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 24 },
+  list: { gap: 12 },
   header: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24, color: colors.text },
   add: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, borderRadius: 13, backgroundColor: colors.greenSoft },
