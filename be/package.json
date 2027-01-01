@@ -1,0 +1,16 @@
+{
+  "name": "jajanradar-be",
+  "private": true,
+  "scripts": {
+    "start": "supabase start",
+    "stop": "supabase stop",
+    "status": "supabase status",
+    "reset": "supabase db reset",
+    "demo:orders": "supabase db query -f supabase/demo-orders.sql",
+    "test:db": "supabase test db",
+    "test:functions": "supabase status -o env > .env.local && node --env-file=.env.local --test supabase/functions/merchant-status/index.test.mjs"
+  },
+  "devDependencies": {
+    "supabase": "3.8.0"
+  }
+}

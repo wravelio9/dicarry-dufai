@@ -35,7 +35,7 @@ Format error:
 | Favorit | Kelola oleh pengguna |
 | Laporan pelanggaran | Buat dan baca milik sendiri |
 
-RPC: `nearby_merchants(lat, lng, radius_m)` dan `my_menu_costs(target)`.
+RPC: `nearby_merchants(lat, lng, radius_m)`, `my_menu_costs(target)`, dan `my_merchant_home()` (ringkasan Beranda Mitra: status toko, laba 7 hari, pesanan menunggu, stok tipis).
 Autentikasi: Supabase Auth dengan OTP telepon.
 
 ## Edge Functions: Mitra
