@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BarChart } from '@/components/bar-chart';
@@ -20,14 +21,18 @@ export function ProfitCard({ home: { merchant, days }, busy, onToggle }: Props) 
 
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>{strings.profitToday}{today.cogs_complete ? '' : strings.estimate}</Text>
-      <View style={styles.amountRow}>
-        <Text style={styles.amount}>{rupiah(today.profit)}</Text>
-        {change !== null && <TrendPill change={change} label={strings.vsYesterday} />}
-      </View>
-      <Text style={styles.label}>{strings.revenue(rupiah(today.revenue))}</Text>
+      <Link href="/laporan" asChild>
+        <Pressable accessibilityRole="button" accessibilityHint={strings.seeReport}>
+          <Text style={styles.label}>{strings.profitToday}{today.cogs_complete ? '' : strings.estimate}</Text>
+          <View style={styles.amountRow}>
+            <Text style={styles.amount}>{rupiah(today.profit)}</Text>
+            {change !== null && <TrendPill change={change} label={strings.vsYesterday} />}
+          </View>
+          <Text style={styles.label}>{strings.revenue(rupiah(today.revenue))}</Text>
 
-      <BarChart bars={days.map((d) => ({ label: weekday(d.day), value: d.profit }))} />
+          <BarChart bars={days.map((d) => ({ label: weekday(d.day), value: d.profit }))} />
+        </Pressable>
+      </Link>
 
       <View style={styles.store}>
         <Icon name={open ? 'map-pin' : 'x'} color={open ? colors.green : colors.muted} />

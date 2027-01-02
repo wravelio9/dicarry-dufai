@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { Enter } from '@/components/motion';
+import { Confirm } from '@/components/sheet';
 import { fetchHome, setStoreOpen, UserError, type Home } from '@/home/api';
 import { OrdersCard } from '@/home/orders-card';
 import { ProfitCard } from '@/home/profit-card';
@@ -22,6 +23,8 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [loaded, setLoaded] = useState<{ home: Home; at: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Toko yang ditanyakan di lembar konfirmasi; null = tertutup. */
+  const [asking, setAsking] = useState<Home['merchant'] | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const latest = useRef(0);
@@ -102,7 +105,7 @@ export default function HomeScreen() {
             </View>
 
             {home.merchant.is_open && <Enter y={-16}><OrdersCard orders={home.orders} receivedAt={loaded.at} /></Enter>}
-            <ProfitCard home={home} busy={busy} onToggle={() => toggle(home.merchant)} />
+            <ProfitCard home={home} busy={busy} onToggle={() => setAsking(home.merchant)} />
 
             <Link href="/kasir" asChild>
               <Pressable accessibilityRole="button" style={styles.cashier}>
@@ -135,6 +138,18 @@ export default function HomeScreen() {
           </>
         )}
       </ScrollView>
+      {asking && (
+        <Confirm
+          {...(asking.is_open ? strings.confirmClose : strings.confirmOpen)}
+          icon="store"
+          variant={asking.is_open ? 'danger' : 'primary'}
+          onConfirm={() => {
+            setAsking(null);
+            toggle(asking);
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </View>
   );
 }

@@ -23,6 +23,7 @@ test('bahan terbuang tidak boleh melebihi stok', async ({ app }) => {
 test('tambah bahan baru, nama yang sama ditolak', async ({ app }) => {
   await app.page.goto('/stok');
   await app.button('Bahan baru').click();
+  await expect(app.field('Nama bahan')).not.toBeFocused();
   await app.field('Nama bahan').fill('tahu');
   await expect(app.text('tahu sudah ada di stok.')).toBeVisible();
   await expect(app.button('Simpan bahan')).toBeDisabled();

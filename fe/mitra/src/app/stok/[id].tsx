@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { BackHeader } from '@/components/back-header';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
+import { bottomPanel, listItem } from '@/components/motion';
 import { Page } from '@/components/page';
 import { Segmented } from '@/components/segmented';
 import { rupiah } from '@/lib/format';
@@ -87,7 +89,7 @@ function StockForm({ ingredient: i }: { ingredient: Ingredient }) {
         footer={
           <>
             {typed !== null && (
-              <View style={styles.keypad}>
+              <Animated.View {...bottomPanel} style={styles.keypad}>
                 {KEYS.map((key) => (
                   <Pressable
                     key={key}
@@ -98,7 +100,7 @@ function StockForm({ ingredient: i }: { ingredient: Ingredient }) {
                     {key === 'back' ? <Icon name="delete" /> : <Text style={styles.keyText}>{key}</Text>}
                   </Pressable>
                 ))}
-              </View>
+              </Animated.View>
             )}
             <Button
               disabled={!canSave}
@@ -156,7 +158,7 @@ function StockForm({ ingredient: i }: { ingredient: Ingredient }) {
         </View>
 
         {mode === 'buy' && typed === null && (
-          <>
+          <Animated.View {...listItem} style={styles.price}>
             <Text style={styles.label}>{t.price}</Text>
             <View style={styles.field}>
               <TextInput
@@ -168,13 +170,13 @@ function StockForm({ ingredient: i }: { ingredient: Ingredient }) {
               />
               {qty > 0 && <Text style={styles.small}>{t.perUnit(rupiah(Math.round(cost / qty)), unit.long)}</Text>}
             </View>
-          </>
+          </Animated.View>
         )}
 
-        <View style={styles.after}>
+        <Animated.View layout={listItem.layout} style={styles.after}>
           <Text style={[styles.text, styles.flex]}>{t.after}</Text>
           <Text style={[styles.afterQty, error && styles.error]}>{quantity(after, i.unit)}</Text>
-        </View>
+        </Animated.View>
         {error && <Text accessibilityLiveRegion="polite" style={[styles.text, styles.error]}>{error}</Text>}
       </Page>
       <DeleteSheet ingredient={deleting ? i : null} onClose={() => setDeleting(false)} onDeleted={toList} />
@@ -203,6 +205,7 @@ const styles = StyleSheet.create({
   unitTextActive: { color: colors.card },
   quick: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   quickText: { fontFamily: fonts.bold, fontSize: 12, color: colors.green },
+  price: { gap: 12 },
   label: { marginTop: 2, marginBottom: -4, fontFamily: fonts.bold, fontSize: 13, color: colors.text },
   field: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   input: { flex: 1, minHeight: 48, fontFamily: fonts.bold, fontSize: 14, color: colors.text },
