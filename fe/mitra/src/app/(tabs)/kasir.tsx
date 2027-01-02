@@ -3,7 +3,7 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMenus, type Line } from '@/cashier/menus';
-import { PaymentView, ReceiptView } from '@/cashier/payment';
+import { MethodView, PaymentView, ReceiptView, type Method } from '@/cashier/payment';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { Enter } from '@/components/motion';
@@ -14,13 +14,14 @@ import { colors, fonts } from '@/theme';
 
 const t = strings.cashier;
 
-type Step = { name: 'pay' } | { name: 'done'; lines: Line[]; total: number; paidAt: number; undoStock: () => void };
+type Step = { name: 'method' } | { name: 'pay' } | { name: 'done'; lines: Line[]; total: number; paidAt: number; undoStock: () => void };
 
 export default function CashierScreen() {
   const insets = useSafeAreaInsets();
   const menus = useMenus();
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [step, setStep] = useState<Step>({ name: 'pay' });
+  const [step, setStep] = useState<Step>({ name: 'method' });
+  const [method, setMethod] = useState<Method>('qris');
   /** Terpisah dari `step`, supaya isinya tetap tampil selagi halaman bayar menutup. */
   const [paying, setPaying] = useState(false);
 
@@ -33,8 +34,10 @@ export default function CashierScreen() {
     undoStock();
     backToCart();
   };
+  const chooseMethod = () => setStep({ name: 'method' });
   const startPay = () => {
-    setStep({ name: 'pay' });
+    setMethod('qris');
+    chooseMethod();
     setPaying(true);
   };
   const newSale = () => {
@@ -118,19 +121,29 @@ export default function CashierScreen() {
         </Enter>
       </ScrollView>
 
-      {/* Modal menutupi menu bawah. Tombol kembali Android: bayar -> transaksi, selesai -> transaksi baru. */}
+      {/* Modal menutupi menu bawah. Tombol kembali Android: pilih cara -> transaksi, bayar -> pilih cara, selesai -> transaksi baru. */}
       <Modal
         visible={paying}
         animationType="slide"
         statusBarTranslucent
         navigationBarTranslucent
-        onRequestClose={step.name === 'done' ? newSale : backToCart}>
-        <Enter key={step.name} x={step.name === 'done' ? 32 : 0} style={styles.flex}>
+        onRequestClose={{ method: backToCart, pay: chooseMethod, done: newSale }[step.name]}>
+        <Enter key={step.name} x={step.name === 'method' ? 0 : 32} style={styles.flex}>
+          {step.name === 'method' && (
+            <MethodView
+              method={method}
+              count={lines.reduce((sum, l) => sum + l.qty, 0)}
+              total={total}
+              onSelect={setMethod}
+              onBack={backToCart}
+              onNext={() => setStep({ name: 'pay' })}
+            />
+          )}
           {step.name === 'pay' && (
-            <PaymentView total={total} onEdit={backToCart} onPaid={() => setStep({ name: 'done', lines, total, paidAt: Date.now(), undoStock: sell(lines) })} />
+            <PaymentView method={method} total={total} onChangeMethod={chooseMethod} onPaid={() => setStep({ name: 'done', lines, total, paidAt: Date.now(), undoStock: sell(lines) })} />
           )}
           {step.name === 'done' && (
-            <ReceiptView lines={step.lines} total={step.total} paidAt={step.paidAt} onNew={newSale} onUndo={() => undoSale(step.undoStock)} />
+            <ReceiptView method={method} lines={step.lines} total={step.total} paidAt={step.paidAt} onNew={newSale} onUndo={() => undoSale(step.undoStock)} />
           )}
         </Enter>
       </Modal>

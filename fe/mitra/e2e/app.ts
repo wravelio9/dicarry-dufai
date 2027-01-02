@@ -4,7 +4,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 function screen(page: Page) {
   return {
     page,
-    text: (text: string) => page.getByText(text, { exact: true }).filter({ visible: true }).first(),
+    text: (text: string | RegExp) => page.getByText(text, { exact: true }).filter({ visible: true }).first(),
     /** Tombol yang berpindah halaman menjadi link di web. */
     button: (name: string | RegExp) => page.getByRole('button', { name, exact: true }).or(page.getByRole('link', { name, exact: true })).filter({ visible: true }).first(),
     field: (label: string) => page.getByLabel(label, { exact: true }).filter({ visible: true }),
