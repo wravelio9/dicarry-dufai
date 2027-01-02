@@ -114,12 +114,14 @@ test('penjualan di kasir mengurangi stok, batal mengembalikannya', async ({ app 
   await app.button(/^Ayam geprek/).click();
   await app.button(/^Ayam geprek/).click();
   await app.button('Bayar Rp30.000').click();
+  await app.button('Lanjut').click();
   await app.button('Pembayaran sudah masuk').click();
   await app.button('Batalkan penjualan ini').click();
   await app.tab('Stok').click();
   await expect(app.text('200 g')).toBeVisible();
   await app.tab('Kasir').click();
   await app.button('Bayar Rp30.000').click();
+  await app.button('Lanjut').click();
   await app.button('Pembayaran sudah masuk').click();
   await app.button('Transaksi baru').click();
   await app.tab('Stok').click();
