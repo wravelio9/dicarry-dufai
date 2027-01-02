@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -55,15 +55,27 @@ export function Sheet({ title, icon, children, onClose }: Props) {
   );
 }
 
-type ConfirmProps = { title: string; text: string; action: string; onConfirm: () => void; onClose: () => void };
+type ConfirmProps = {
+  title: string;
+  text: string;
+  action: string;
+  icon: ComponentProps<typeof Icon>['name'];
+  variant?: 'danger' | 'primary';
+  onConfirm: () => void;
+  onClose: () => void;
+};
 
-export function ConfirmDelete({ title, text, action, onConfirm, onClose }: ConfirmProps) {
+export function Confirm({ title, text, action, icon, variant = 'danger', onConfirm, onClose }: ConfirmProps) {
+  const danger = variant === 'danger';
   return (
-    <Sheet title={title} icon={<View style={styles.tile}><Icon name="trash-2" color={colors.danger} /></View>} onClose={onClose}>
+    <Sheet
+      title={title}
+      icon={<View style={[styles.tile, !danger && styles.tilePrimary]}><Icon name={icon} color={danger ? colors.danger : colors.green} /></View>}
+      onClose={onClose}>
       {(dismiss) => (
         <>
           <Text style={styles.text}>{text}</Text>
-          <Button variant="danger" label={action} onPress={() => dismiss(onConfirm)} />
+          <Button variant={variant} label={action} onPress={() => dismiss(onConfirm)} />
         </>
       )}
     </Sheet>
@@ -72,6 +84,7 @@ export function ConfirmDelete({ title, text, action, onConfirm, onClose }: Confi
 
 const styles = StyleSheet.create({
   tile: { width: 40, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.claySoft },
+  tilePrimary: { backgroundColor: colors.greenSoft },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(56, 46, 40, 0.45)' },
   outside: { flex: 1 },
   sheet: { gap: 12, paddingHorizontal: 18, paddingTop: 20, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: colors.card },

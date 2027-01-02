@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Menu } from '@/cashier/menus';
 import { Icon } from '@/components/icon';
-import { ConfirmDelete } from '@/components/sheet';
+import { Confirm } from '@/components/sheet';
 import { strings } from '@/strings';
 import { colors } from '@/theme';
 import type { Ingredient } from './movement';
@@ -40,7 +40,8 @@ export function DeleteSheet({ ingredient, onClose, onDeleted }: { ingredient: In
     removeIngredient(ingredient.id);
   };
   return (
-    <ConfirmDelete
+    <Confirm
+      icon="trash-2"
       title={t.removeTitle(ingredient.name)}
       text={t.removeText(ingredient.name, menusUsing(ingredient.id))}
       action={t.remove(ingredient.name.toLowerCase())}
@@ -59,7 +60,7 @@ export function DeleteRecipeSheet({ menu, onClose, onDeleted }: { menu: Menu | n
     removeRecipe(menu.id);
   };
   return (
-    <ConfirmDelete title={r.removeTitle(menu.name)} text={r.removeText} action={r.remove} onConfirm={remove} onClose={onClose} />
+    <Confirm icon="trash-2" title={r.removeTitle(menu.name)} text={r.removeText} action={r.remove} onConfirm={remove} onClose={onClose} />
   );
 }
 

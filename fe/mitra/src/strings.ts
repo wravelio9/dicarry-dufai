@@ -24,6 +24,17 @@ export const strings = {
   close: 'Tutup',
   openStore: 'Buka toko',
   closeStore: 'Tutup toko',
+  confirmOpen: {
+    title: 'Yakin ingin buka toko?',
+    text: 'Pembeli bisa melihat tokomu dan mulai memesan.',
+    action: 'Ya, buka toko',
+  },
+  confirmClose: {
+    title: 'Yakin ingin tutup toko?',
+    text: 'Pembeli tidak bisa melihat tokomu sampai kamu buka lagi.',
+    action: 'Ya, tutup toko',
+  },
+  seeReport: 'Buka laporan',
   openCashier: 'Buka kasir',
   openCashierHint: 'Catat pembeli yang datang langsung',
   speak: 'Bicara',

@@ -1,11 +1,12 @@
 import { Link, router } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
-import { Enter } from '@/components/motion';
+import { Enter, listItem } from '@/components/motion';
 import { Pill, type Tone } from '@/components/pill';
 import { countdown, rupiah } from '@/lib/format';
 import { itemsText, moveOrder, orderTotal, secondsLeft, useOrders, type Order, type Status } from '@/orders/store';
@@ -55,21 +56,24 @@ export default function OrdersScreen() {
       </ScrollView>
 
       <ScrollView>
-        <Enter key={filter} y={12} style={styles.content}>
-          {visible.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
-          {visible.map((s) => (
-            <View key={s.key} style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <View style={[styles.sectionIcon, { backgroundColor: ICON_TILE[s.tone] }]}>
-                  <Icon name={s.icon} size={16} color={s.tone === 'clay' ? colors.danger : colors.text} />
+        {/* Ganti filter cukup memakai gerak Enter, bukan gerak tiap kartu. */}
+        <LayoutAnimationConfig key={filter} skipEntering skipExiting>
+          <Enter y={12} style={styles.content}>
+            {visible.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
+            {visible.map((s) => (
+              <Animated.View key={s.key} {...listItem} style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <View style={[styles.sectionIcon, { backgroundColor: ICON_TILE[s.tone] }]}>
+                    <Icon name={s.icon} size={16} color={s.tone === 'clay' ? colors.danger : colors.text} />
+                  </View>
+                  <Text accessibilityRole="header" style={styles.sectionTitle}>{t.sections[s.key]}</Text>
+                  <Pill text={t.count(s.orders.length)} tone={s.tone} />
                 </View>
-                <Text accessibilityRole="header" style={styles.sectionTitle}>{t.sections[s.key]}</Text>
-                <Pill text={t.count(s.orders.length)} tone={s.tone} />
-              </View>
-              {s.orders.map((o) => <OrderCard key={o.id} order={o} now={now} />)}
-            </View>
-          ))}
-        </Enter>
+                {s.orders.map((o) => <OrderCard key={o.id} order={o} now={now} />)}
+              </Animated.View>
+            ))}
+          </Enter>
+        </LayoutAnimationConfig>
       </ScrollView>
     </View>
   );
@@ -83,7 +87,7 @@ function statusText(o: Order, now: number) {
 
 function OrderCard({ order: o, now }: { order: Order; now: number }) {
   return (
-    <View style={styles.card}>
+    <Animated.View {...listItem} style={styles.card}>
       <Link href={{ pathname: '/pesanan/[id]', params: { id: o.id } }} asChild>
         <Pressable accessibilityRole="button" style={styles.summary}>
           <View style={styles.photo}><Icon name={o.lines[0].icon} size={22} color={colors.clay} /></View>
@@ -110,7 +114,7 @@ function OrderCard({ order: o, now }: { order: Order; now: number }) {
       {o.status === 'diterima' && <Button label={t.start} onPress={() => moveOrder(o.id, 'diproses')} />}
       {o.status === 'diproses' && <Button label={t.ready} onPress={() => moveOrder(o.id, 'siap')} />}
       {o.status === 'siap' && <Button label={t.pickedUp} onPress={() => moveOrder(o.id, 'selesai')} />}
-    </View>
+    </Animated.View>
   );
 }
 

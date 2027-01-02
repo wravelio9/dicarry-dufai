@@ -36,7 +36,6 @@ export default function NewIngredientScreen() {
       <Text style={styles.label}>{t.name}</Text>
       <TextInput
         accessibilityLabel={t.name}
-        autoFocus
         maxLength={40}
         placeholder={t.namePlaceholder}
         placeholderTextColor={colors.muted}
