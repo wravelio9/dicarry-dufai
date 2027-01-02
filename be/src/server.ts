@@ -1,5 +1,6 @@
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
+import { prisma } from "./lib/prisma.js";
 
 const server = createApp().listen(env.PORT, (error) => {
   if (error) {
@@ -11,7 +12,10 @@ const server = createApp().listen(env.PORT, (error) => {
 
 function shutdown(signal: string): void {
   console.log(`${signal} diterima, server dimatikan...`);
-  server.close(() => process.exit(0));
+  server.close(async () => {
+    await Promise.allSettled([prisma.$disconnect()]);
+    process.exit(0);
+  });
   setTimeout(() => process.exit(1), 10_000).unref();
 }
 

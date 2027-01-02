@@ -112,9 +112,10 @@ jajanradar-api/
 │   │   └── admin/
 │   ├── config/         # pembacaan environment variable
 │   ├── validators/     # skema input, satu file per modul
-│   ├── middlewares/    # cek login, cek role, validasi, penanganan error
+│   ├── middlewares/    # cek login, cek role, penanganan error
 │   ├── lib/            # koneksi Supabase, Prisma, pembayaran, AI, notifikasi
 │   ├── money/          # rumus HPP, untung, dan simulasi harga
+│   ├── types/          # tipe bersama, misalnya akun yang sedang login
 │   ├── jobs/           # pekerjaan terjadwal
 │   ├── routes.ts       # menggabungkan semua route ke /api/v1
 │   ├── app.ts
@@ -140,7 +141,7 @@ Request → route → controller → service → repo → Supabase
 |---|---|---|
 | `*.route.ts` | Menentukan path, method, dan middleware | Menulis logika |
 | `*.controller.ts` | Membaca request, memanggil service, mengirim response | Mengakses database |
-| `*.service.ts` | Aturan bisnis, cek kepemilikan, perhitungan | Memakai `req` atau `res` |
+| `*.service.ts` | Validasi input, aturan bisnis, cek kepemilikan, perhitungan | Memakai `req` atau `res` |
 | `*.repo.ts` | Membaca dan menyimpan data ke Supabase | Menentukan aturan bisnis |
 
 Kalau satu modul butuh data modul lain, panggil **service** modul itu, bukan repo-nya.
@@ -164,6 +165,20 @@ Semua error memakai bentuk yang sama:
 ```json
 { "error": { "code": "MENU_SOLD_OUT", "message": "Es teh sudah habis.", "field": "items[1]" } }
 ```
+
+`field` hanya ada kalau error berasal dari satu isian. Kode yang bisa muncul di semua endpoint:
+
+| Status | Kode | Artinya |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Isian salah atau body bukan JSON |
+| 401 | `UNAUTHENTICATED` | Belum login, token kedaluwarsa, atau akun sudah dihapus |
+| 403 | `FORBIDDEN` | Role tidak sesuai |
+| 404 | `NOT_FOUND` | Endpoint tidak ada |
+| 413 | `PAYLOAD_TOO_LARGE` | Data yang dikirim terlalu besar |
+| 500 | `INTERNAL_ERROR` | Kesalahan di server |
+| 503 | `AUTH_UNAVAILABLE` | Layanan login sedang tidak bisa dihubungi |
+
+Endpoint yang butuh login memakai header `Authorization: Bearer <access_token>`.
 
 ### `auth`
 
@@ -548,11 +563,33 @@ npm install
 cp .env.example .env
 ```
 
-Isi `.env`, lalu hubungkan project Supabase dan jalankan migrasi:
+**Database lokal (Docker).** Isi bagian ini di `.env`:
+
+```
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+DIRECT_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+SUPABASE_URL=http://127.0.0.1:54331
+```
+
+Nyalakan database. Saat pertama kali, perintah ini mengunduh image sekitar 750 MB dan langsung menjalankan semua migrasi:
 
 ```bash
-supabase link --project-ref <project-ref>
-supabase db push
+npm run db:start
+```
+
+Perintah itu hanya menyalakan Postgres, belum termasuk login dan Storage. Matikan dengan `npm run db:stop`. Datanya tetap tersimpan.
+
+**Project Supabase online.** Isi `.env` dengan data dari dashboard, lalu jalankan migrasi:
+
+```bash
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
+
+Setiap ada migrasi baru, jalankan di database lokal lalu perbarui Prisma:
+
+```bash
+npx supabase migration up
 npx prisma db pull
 npx prisma generate
 ```

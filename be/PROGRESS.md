@@ -8,8 +8,8 @@ Centang hanya kalau kodenya selesai serta lint, typecheck, dan test lulus.
 
 - [x] Kerangka Express, TypeScript, lint, dan Vitest, termasuk `GET /health`
 - [x] `.env.example` dan pengecekan environment variable saat server menyala
-- [ ] Jalankan migrasi pertama di Supabase lokal, lalu hubungkan Prisma
-- [ ] Penanganan error, validasi Zod, serta pengecekan login dan role
+- [x] Jalankan migrasi pertama di Supabase lokal, lalu hubungkan Prisma
+- [x] Penanganan error, validasi Zod, serta pengecekan login dan role
 - [ ] `src/money`: HPP, harga rata-rata bahan, untung, simulasi harga, dan sisa porsi, lengkap dengan test
 - [ ] Bucket Storage: dokumen dan nota privat, foto toko dan menu publik
 
