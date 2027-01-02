@@ -110,6 +110,7 @@ jajanradar-api/
 │   │   │   └── tools/
 │   │   ├── reports/
 │   │   └── admin/
+│   ├── config/         # pembacaan environment variable
 │   ├── validators/     # skema input, satu file per modul
 │   ├── middlewares/    # cek login, cek role, validasi, penanganan error
 │   ├── lib/            # koneksi Supabase, Prisma, pembayaran, AI, notifikasi
@@ -573,6 +574,8 @@ npm test
 ```
 
 ### Environment variable
+
+`DATABASE_URL` dan ketiga variabel `SUPABASE_` wajib diisi. Kalau kosong atau salah, server tidak menyala dan menyebutkan nama variabelnya. Key layanan lain boleh kosong sampai fiturnya dipakai.
 
 | Nama | Kegunaan |
 |---|---|

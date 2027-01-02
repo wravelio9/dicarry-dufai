@@ -1,13 +1,12 @@
 import { createApp } from "./app.js";
+import { env } from "./config/env.js";
 
-const port = Number(process.env.PORT) || 3000;
-
-const server = createApp().listen(port, (error) => {
+const server = createApp().listen(env.PORT, (error) => {
   if (error) {
-    console.error(`Server gagal menyala di port ${port}: ${error.message}`);
+    console.error(`Server gagal menyala di port ${env.PORT}: ${error.message}`);
     process.exit(1);
   }
-  console.log(`API berjalan di http://localhost:${port}`);
+  console.log(`API berjalan di http://localhost:${env.PORT}`);
 });
 
 function shutdown(signal: string): void {
