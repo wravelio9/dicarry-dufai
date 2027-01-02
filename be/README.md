@@ -507,6 +507,10 @@ Agent memilih sendiri alat yang diperlukan, lalu memberi satu saran utama. Alatn
 **Uang**
 - Simpan rupiah sebagai bilangan bulat.
 - Semua rumus berada di `src/money`. AI tidak menghitung angka.
+- Harga rata-rata bahan = (stok lama × harga rata-rata lama + total belanja) / (stok lama + jumlah beli). Stok minus dianggap nol.
+- HPP per porsi = jumlah (takaran × harga rata-rata bahan) + kemasan + biaya produksi, dibulatkan satu kali di akhir. HPP ditandai belum lengkap kalau menu belum punya resep atau ada bahan tanpa harga.
+- Saran harga = HPP / (1 − target margin), dibulatkan ke atas ke kelipatan Rp500.
+- Kurangi isi = semua bahan dikurangi dengan persen yang sama sampai target margin tercapai di harga sekarang. Persennya dibulatkan ke atas.
 - Untung = penjualan − HPP yang terjual − bahan terbuang − biaya lain.
 - Jangan percaya total yang dikirim aplikasi. Hitung ulang di backend.
 

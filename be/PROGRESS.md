@@ -10,7 +10,7 @@ Centang hanya kalau kodenya selesai serta lint, typecheck, dan test lulus.
 - [x] `.env.example` dan pengecekan environment variable saat server menyala
 - [x] Jalankan migrasi pertama di Supabase lokal, lalu hubungkan Prisma
 - [x] Penanganan error, validasi Zod, serta pengecekan login dan role
-- [ ] `src/money`: HPP, harga rata-rata bahan, untung, simulasi harga, dan sisa porsi, lengkap dengan test
+- [x] `src/money`: HPP, harga rata-rata bahan, untung, simulasi harga, dan sisa porsi, lengkap dengan test
 - [ ] Bucket Storage: dokumen dan nota privat, foto toko dan menu publik
 
 ## 1. Login dan akun
